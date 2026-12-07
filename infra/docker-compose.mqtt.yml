@@ -1,0 +1,18 @@
+# docker-compose.yml
+version: '3.8'
+services:
+  emqx:
+    image: emqx/emqx:5.3
+    container_name: emqx
+    ports:
+      - "8083:8083"   # WebSocket port (for Flutter)
+      - "1883:1883"   # TCP port (for backend)
+      - "8084:8084"   # Secure WSS
+    environment:
+      - EMQX_LISTENERS__WS__DEFAULT__BIND=8083
+      - EMQX_AUTH__MQTT__ALLOW_ANONYMOUS=false
+    volumes:
+      - emqx_data:/opt/emqx/data
+
+volumes:
+  emqx_data:
