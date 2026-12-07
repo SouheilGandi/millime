@@ -1,0 +1,7 @@
+separator=,
+hasHeader=true
+gLineLength=280
+fileOutputName=OUTPUT_FILE_NAME
+batch.processing.time=10:30:00
+batch.processing.cron=0 * * * * *
+batch.processing.disabled=true

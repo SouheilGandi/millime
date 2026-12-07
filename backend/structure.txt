@@ -1,0 +1,29 @@
+Sens,String,1
+Code valeurs,String,2
+Code natures des établissements,String,1
+Code institution,String,2
+Code centres régionaux et agences remettant,String,3
+Date,Date,8,yyyyMMdd
+Num lot,String,4
+Code enregistrements,String,2
+Code devises,String,3
+Constante,String,2
+Montant,bigDecimal,15
+Attribué par institution remettante,String,7
+Rib donneur,String,20
+Nom prenom Donneur,String,30
+Code institution Dest,String,2
+Code centres régionaux et agences destinataire,String,3
+Rib BEN,String,20
+Nom prenom BEN,String,30
+Num Ref,String,20
+Code enregistrement,String,1
+Nbre enreg,String,2
+Motif,String,45
+Date Comp init,Date,8
+Code rejet,String,8
+Résident/Non résident,String,1
+Compte type,String,1
+Compte spécial,String,1
+Si oui,String,1
+Zone libre,String,37
