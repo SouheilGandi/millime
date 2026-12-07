@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<!-- ─── App identity ────────────────────────────────────────────────── -->
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>Millime</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>millime</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(FLUTTER_BUILD_NAME)</string>
+	<key>CFBundleSignature</key>
+	<string>????</string>
+	<key>CFBundleVersion</key>
+	<string>$(FLUTTER_BUILD_NUMBER)</string>
+
+	<!-- ─── Supported localizations (matches app i18n) ──────────────────── -->
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>fr</string>
+		<string>en</string>
+		<string>ar</string>
+	</array>
+
+	<!-- ─── Runtime ───────────────────────────────────────────────────── -->
+	<key>LSRequiresIPhoneOS</key>
+	<true/>
+	<key>UIApplicationSupportsIndirectInputEvents</key>
+	<true/>
+	<key>CADisableMinimumFrameDurationOnPhone</key>
+	<true/>
+
+	<!-- Scene / storyboard wiring (kept from Flutter template) -->
+	<key>UIApplicationSceneManifest</key>
+	<dict>
+		<key>UIApplicationSupportsMultipleScenes</key>
+		<false/>
+		<key>UISceneConfigurations</key>
+		<dict>
+			<key>UIWindowSceneSessionRoleApplication</key>
+			<array>
+				<dict>
+					<key>UISceneClassName</key>
+					<string>UIWindowScene</string>
+					<key>UISceneConfigurationName</key>
+					<string>flutter</string>
+					<key>UISceneDelegateClassName</key>
+					<string>$(PRODUCT_MODULE_NAME).SceneDelegate</string>
+					<key>UISceneStoryboardFile</key>
+					<string>Main</string>
+				</dict>
+			</array>
+		</dict>
+	</dict>
+	<key>UILaunchStoryboardName</key>
+	<string>LaunchScreen</string>
+	<key>UIMainStoryboardFile</key>
+	<string>Main</string>
+
+	<key>UISupportedInterfaceOrientations</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+	<key>UISupportedInterfaceOrientations~ipad</key>
+	<array>
+		<string>UIInterfaceOrientationPortrait</string>
+		<string>UIInterfaceOrientationPortraitUpsideDown</string>
+		<string>UIInterfaceOrientationLandscapeLeft</string>
+		<string>UIInterfaceOrientationLandscapeRight</string>
+	</array>
+
+	<!-- ─── Privacy / Permission usage strings ──────────────────────────── -->
+	<!-- iOS HARD-CRASHES the app the first time a plugin accesses one of    -->
+	<!-- these APIs without a corresponding usage description.               -->
+
+	<!-- camera, image_picker, mobile_scanner, image_cropper, mlkit -->
+	<key>NSCameraUsageDescription</key>
+	<string>Millime utilise l'appareil photo pour scanner votre CIN, votre selfie et les codes QR/code-barres lors des paiements.</string>
+
+	<!-- camera plugin also probes the mic even if we never record -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>L'accès au microphone est requis par le module caméra pour fonctionner correctement.</string>
+
+	<!-- image_picker read -->
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Millime accède à votre bibliothèque pour importer une pièce d'identité ou un justificatif.</string>
+
+	<!-- image saving (signatures, generated PDFs, screenshots of receipts) -->
+	<key>NSPhotoLibraryAddUsageDescription</key>
+	<string>Millime enregistre vos reçus et signatures dans votre bibliothèque photo.</string>
+
+	<!-- flutter_contacts -->
+	<key>NSContactsUsageDescription</key>
+	<string>Millime utilise vos contacts pour vous permettre d'envoyer de l'argent à vos proches sans saisir leur numéro.</string>
+
+	<!-- flutter_secure_storage (biometric-protected items) — required as
+	     soon as biometryCurrentSet/biometryAny is used for Keychain ACL. -->
+	<key>NSFaceIDUsageDescription</key>
+	<string>Millime utilise Face ID pour sécuriser l'accès à votre compte et autoriser vos opérations.</string>
+
+	<!-- mqtt_client / local discovery on iOS 14+ -->
+	<key>NSLocalNetworkUsageDescription</key>
+	<string>Millime utilise le réseau local pour recevoir les notifications de transactions en temps réel.</string>
+
+	<!-- ─── App Transport Security ──────────────────────────────────────── -->
+	<!-- The backend currently runs over HTTP (cleartext). iOS blocks that  -->
+	<!-- by default. Production should move to HTTPS — until then, allow    -->
+	<!-- cleartext only for the dev backend host, NOT NSAllowsArbitraryLoads-->
+	<!-- which would get the app rejected on App Store review.              -->
+	<key>NSAppTransportSecurity</key>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+		<key>NSExceptionDomains</key>
+		<dict>
+			<!-- TODO(prod): replace with the real backend hostname before -->
+			<!--             submitting to App Store. Leaving a wildcard   -->
+			<!--             will get the build rejected.                   -->
+			<key>localhost</key>
+			<dict>
+				<key>NSExceptionAllowsInsecureHTTPLoads</key>
+				<true/>
+				<key>NSIncludesSubdomains</key>
+				<true/>
+			</dict>
+		</dict>
+	</dict>
+
+	<!-- ─── App Store export compliance ─────────────────────────────────── -->
+	<!-- App uses only HTTPS/standard crypto via Keychain — no custom       -->
+	<!-- crypto. Declaring this avoids the manual export-compliance prompt  -->
+	<!-- on every TestFlight upload.                                         -->
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
+
+	<!-- ─── Queries (open_file / url_launcher targets) ──────────────────── -->
+	<key>LSApplicationQueriesSchemes</key>
+	<array>
+		<string>tel</string>
+		<string>mailto</string>
+		<string>sms</string>
+		<string>https</string>
+		<string>http</string>
+	</array>
+
+	<!-- ─── printing plugin: enables iOS background printing ────────────── -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>fetch</string>
+	</array>
+
+	<!-- Status bar style is controlled by Flutter via SystemUiOverlayStyle  -->
+	<key>UIViewControllerBasedStatusBarAppearance</key>
+	<false/>
+</dict>
+</plist>

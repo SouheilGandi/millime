@@ -1,0 +1,291 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:neon_circular_timer/neon_circular_timer.dart';
+import '../../core/app_export.dart';
+import '../../localizationMillime/localization/app_localization.dart';
+import '../accordion_document_screen/provider/terms_conditions_provider.dart';
+
+class OtpVerificationPage extends StatefulWidget {
+  final String phoneNumber;
+
+  const OtpVerificationPage({super.key, required this.phoneNumber});
+
+  static Widget builder(BuildContext context) {
+    final phoneNumber =
+        ModalRoute.of(context)?.settings.arguments as String? ?? '';
+    return OtpVerificationPage(phoneNumber: phoneNumber);
+  }
+
+  @override
+  State<OtpVerificationPage> createState() => _OtpVerificationPageState();
+}
+
+class _OtpVerificationPageState extends State<OtpVerificationPage> {
+  final List<TextEditingController> _controllers = List.generate(
+    6,
+    (index) => TextEditingController(),
+  );
+  final List<FocusNode> _focusNodes = List.generate(6, (index) => FocusNode());
+
+  CountDownController ctrTimerControler = CountDownController();
+  bool inkwellvisible = false;
+  bool dDisableInput = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focusNodes[0].requestFocus();
+      // Send OTP automatically when screen loads
+      _sendOtp();
+    });
+  }
+
+  @override
+  void dispose() {
+    for (var controller in _controllers) {
+      controller.dispose();
+    }
+    for (var node in _focusNodes) {
+      node.dispose();
+    }
+    super.dispose();
+  }
+
+  void _onChanged(String value, int index) {
+    if (value.isNotEmpty && index < 5) {
+      _focusNodes[index + 1].requestFocus();
+    }
+  }
+
+  int otp = 123456;
+  String _getOtpCode() {
+    return _controllers.map((controller) => controller.text).join();
+  }
+
+  void _sendOtp() async {
+    final provider = context.read<TermsConditionsProvider>();
+    otp = await provider.sendOtp(widget.phoneNumber);
+
+    setState(() {
+      ctrTimerControler = CountDownController();
+      for (var controller in _controllers) {
+        controller.clear();
+      }
+      dDisableInput = false;
+      inkwellvisible = false;
+    });
+
+    _focusNodes[0].requestFocus();
+  }
+
+  void _validateOtp() async {
+    String otp = _getOtpCode();
+    if (otp.length == 6) {
+      final provider = context.read<TermsConditionsProvider>();
+      bool isValid = await provider.validateOtpAndLogin(context, otp);
+
+      if (!isValid) {
+        provider.buildSuccessMessage(
+          context,
+          'key_invalid_otp_code'.tr,
+          isError: true,
+        );
+      }
+      // Navigation is handled in the provider's validateOtpAndLogin method
+    } else {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('key_please_enter_complete_code'.tr)),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: appTheme.white_A700,
+      appBar: AppBar(
+        backgroundColor: appTheme.white_A700,
+        foregroundColor: appTheme.black_900,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: 24.0),
+                child: Column(
+                  children: [
+                    const SizedBox(height: 40),
+                    Text(
+                      'key_otp_verification'.tr,
+                      style: TextStyleHelper.instance.title20RegularRoboto
+                          .copyWith(color: appTheme.black_900),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'key_enter_otp_code_received'.tr,
+                      style: TextStyleHelper.instance.body14RegularSyne
+                          .copyWith(color: appTheme.onSurface),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      '${widget.phoneNumber} $otp',
+                      style: TextStyleHelper.instance.body14SemiBoldManrope
+                          .copyWith(color: appTheme.black_900),
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: List.generate(
+                        6,
+                        (index) => SizedBox(
+                          width: 45,
+                          height: 54,
+                          child: TextField(
+                            controller: _controllers[index],
+                            focusNode: _focusNodes[index],
+                            textAlign: TextAlign.center,
+                            textAlignVertical: TextAlignVertical.center,
+                            keyboardType: TextInputType.number,
+                            maxLength: 1,
+                            enabled: !dDisableInput,
+                            style: TextStyleHelper
+                                .instance
+                                .title16SemiBoldPoppins
+                                .copyWith(color: appTheme.onSurface),
+                            decoration: InputDecoration(
+                              counterText: '',
+                              contentPadding: const EdgeInsets.symmetric(
+                                vertical: 14,
+                              ),
+                              enabledBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                  color: appTheme.borderColor,
+                                  width: 1.5,
+                                ),
+                              ),
+                              focusedBorder: OutlineInputBorder(
+                                borderRadius: BorderRadius.circular(12),
+                                borderSide: BorderSide(
+                                  color: appTheme.primaryColor,
+                                  width: 2,
+                                ),
+                              ),
+                              filled: true,
+                              fillColor: appTheme.surfaceColor,
+                            ),
+                            inputFormatters: [
+                              FilteringTextInputFormatter.digitsOnly,
+                            ],
+                            onChanged: (value) => _onChanged(value, index),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    Visibility(
+                      visible: !inkwellvisible,
+                      child: NeonCircularTimer(
+                        onComplete: () {
+                          setState(() {
+                            dDisableInput = true;
+                            inkwellvisible = true;
+                            for (var controller in _controllers) {
+                              controller.clear();
+                            }
+                          });
+                        },
+                        width: 50,
+                        duration: 30,
+                        controller: ctrTimerControler,
+                        isTimerTextShown: true,
+                        neumorphicEffect: false,
+                        textStyle: TextStyle(
+                          fontSize: 12.0,
+                          fontWeight: FontWeight.w500,
+                          color: appTheme.onBackground,
+                        ),
+                        innerFillGradient: LinearGradient(
+                          colors: [
+                            appTheme.primaryColor,
+                            Colors.blueAccent.shade400,
+                          ],
+                        ),
+                        neonGradient: LinearGradient(
+                          colors: [
+                            appTheme.primaryColor,
+                            Colors.blueAccent.shade400,
+                          ],
+                        ),
+                      ),
+                    ),
+                    Visibility(
+                      visible: inkwellvisible,
+                      child: Center(
+                        child: InkWell(
+                          onTap: () async {
+                            _sendOtp();
+                          },
+                          child: Column(
+                            children: [
+                              const SizedBox(height: 8),
+                              Text(
+                                'key_time_expired'.tr,
+                                style: TextStyle(
+                                  color: appTheme.black_900,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const SizedBox(height: 4),
+                              Text(
+                                'key_click_to_resend_code'.tr,
+                                style: TextStyle(
+                                  color: appTheme.primaryColor,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w600,
+                                  decoration: TextDecoration.underline,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24.0),
+              child: SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: _validateOtp,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: appTheme.primaryColor,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(28),
+                    ),
+                    elevation: 0,
+                  ),
+                  child: Text(
+                    'key_validate'.tr,
+                    style: TextStyleHelper.instance.title16MediumSyne.copyWith(
+                      color: appTheme.onPrimary,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
