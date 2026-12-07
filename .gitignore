@@ -1,0 +1,33 @@
+# Secrets and local config
+.env
+.env.*
+config.properties
+secretKey.txt
+*.jks
+*.keystore
+*.p12
+*.pem
+key.properties
+google-services.json
+GoogleService-Info.plist
+# Customer documents and partner files (never commit)
+wdocuments/
+ydocuments/
+sibtel/
+uploads/
+*.xlsx
+*.csv
+# Build and IDE
+target/
+build/
+node_modules/
+.dart_tool/
+.gradle/
+.idea/
+.vscode/
+.history/
+*.iml
+*.log
+*.zip
+*.tar.gz
+__pycache__/
