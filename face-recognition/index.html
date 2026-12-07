@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <title>Face Recognition </title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  </head>
+  <body>
+    <h1>Face Recognition</h1>
+
+    <form action="/facerecog" enctype="multipart/form-data" method="post">
+      <h2>Reconnaissance: selectionner 2 fichiers</h2>
+      <input type="file" name="multi-files" multiple>
+      <input type="submit" value="Upload">
+    </form>  
+
+
+    <form action="/lifeness" enctype="multipart/form-data" method="post">
+      <h2>Lifeness : selectionner 5 fichiers face R L U D </h2>
+      <input type="file" name="multi-files" multiple>
+      <input type="submit" value="Upload">
+    </form>  
+  </body>
+</html>

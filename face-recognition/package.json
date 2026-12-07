@@ -1,0 +1,22 @@
+{
+  "name": "millime-face-recognition",
+  "version": "1.0.0",
+  "description": "Face matching and liveness service for Millime eKYC signup",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "@tensorflow/tfjs-core": "3.18.0",
+    "@tensorflow/tfjs-node": "3.18.0",
+    "@vladmandic/human": "^2.9.2",
+    "@vladmandic/pilogger": "^0.4.5",
+    "body-parser": "^1.20.0",
+    "express": "^4.18.1",
+    "multer": "^1.4.5-lts.1",
+    "sharp": "^0.30.7"
+  },
+  "private": true
+}
